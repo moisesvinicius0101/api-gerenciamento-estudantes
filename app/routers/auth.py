@@ -9,13 +9,28 @@ from sqlalchemy.orm import Session
 from crud import users as crud_users
 from database import get_db
 from dependencies import CurrentUser
-from schemas.user_schemas import Token, UserCreate, UserResponse, UserRoleUpdate
+from schemas.user_schemas import Token, UserCreate, UserResponse, UserRoleUpdate, GoogleIn
+
 from utill.security import create_access_token
 
 from models.users import User, UserRole
 from dependencies import AdminUser
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+@router.post("/google", response_model=Token)
+def google_login(
+    data: GoogleIn,
+    db: Annotated[Session, Depends(get_db)],
+):
+    user = crud_users.authenticate_google_user(db, data.credential)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token inválido",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return Token(access_token=create_access_token(user.id))
 
 
 @router.post(

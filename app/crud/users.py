@@ -1,4 +1,8 @@
 
+from google.oauth2 import id_token
+from google.auth.transport import requests as g_requests
+
+from config import settings
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -40,3 +44,35 @@ def authenticate_user(db: Session, email: str, password: str) -> User | None:
     if not verify_password(password, user.hashed_password):
         return None
     return user
+
+def authenticate_google_user(db: Session, credential: str) -> User | None:
+    # 1. valida o token no Google (assinatura, validade e Client ID)
+    try:
+        info = id_token.verify_oauth2_token(
+            credential,
+            g_requests.Request(),
+            settings.google_client_id,
+        )
+    except ValueError:
+        return None
+
+    # 2. só aceita e-mail verificado
+    if not info.get("email_verified"):
+        return None
+
+    email = info["email"]
+
+    # 3. acha o usuário (get_user_by_email já faz lower())
+    user = get_user_by_email(db, email)
+    if user:
+        return user
+
+    # 4. cria com role padrão (Google nunca cria admin)
+    new_user = User(
+        email=email.lower(),
+        hashed_password="!google",  # nunca bate com um hash válido
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
