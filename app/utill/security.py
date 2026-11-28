@@ -1,9 +1,9 @@
 
-
 from datetime import datetime, timedelta, timezone
 
 import jwt
 from pwdlib import PasswordHash
+from pwdlib.exceptions import HashVerificationError, UnknownHashError
 
 from config import settings
 
@@ -15,7 +15,10 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, hashed_password: str) -> bool:
-    return _password_hash.verify(password, hashed_password)
+    try:
+        return _password_hash.verify(password, hashed_password)
+    except (UnknownHashError, HashVerificationError):
+        return False
 
 
 def create_access_token(user_id: int) -> str:

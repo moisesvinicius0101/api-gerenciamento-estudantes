@@ -3,6 +3,10 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from models.users import UserRole
 
+class GoogleIn(BaseModel):
+    credential: str
+
+
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=128)
