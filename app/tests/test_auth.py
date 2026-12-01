@@ -16,6 +16,27 @@ def test_register_and_login(client):
     assert response.status_code == 200
     assert 'access_token' in response.json()
 
+def test_register_existing_user(client):
+    response = client.post('/auth/register', json={
+        'email': 'testuser@gmail.com',
+        'password': '12345678'
+    })
+    assert response.status_code == 201
+
+    response = client.post('/auth/register', json={
+        'email': 'testuser@gmail.com',
+        'password': '87654321'
+    })
+    assert response.status_code == 409
+
+def test_login_invalid_credentials(client):
+    response = client.post('/auth/login', data={
+        'email': 'testuser@gmail.com',
+        'password': 'wrongpassword'
+    })
+    assert response.status_code == 422
+
+
 def test_google_login_creates_user(client, monkeypatch):
     monkeypatch.setattr(
         "crud.users.id_token.verify_oauth2_token",
