@@ -48,21 +48,23 @@ def client(db):
 
 
 def _login(client, email, password):
-    r = client.post("/auth/login", data={"email": email, "password": password})
+    r = client.post("/auth/login", data={"username": email, "password": password})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
 @pytest.fixture()
 def user_headers(client):
-    client.post("/auth/register", json={"email": "user@test.com", "password": "123456"})
-    return _login(client, "user@test.com", "123456")
+    r = client.post("/auth/register", json={"email": "user@test.com", "password": "12345678"})
+    assert r.status_code == 201, r.text
+    return _login(client, "user@test.com", "12345678")
 
 
 @pytest.fixture()
 def admin_headers(client, db):
-    client.post("/auth/register", json={"email": "admin@test.com", "password": "123456"})
+    r = client.post("/auth/register", json={"email": "admin@test.com", "password": "12345678"})
+    assert r.status_code == 201, r.text
     u = db.query(User).filter_by(email="admin@test.com").first()
-    u.role = "admin"        
+    u.role = "admin"
     db.commit()
-    return _login(client, "admin@test.com", "123456")
+    return _login(client, "admin@test.com", "12345678")
