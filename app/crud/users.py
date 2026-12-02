@@ -52,8 +52,9 @@ def authenticate_google_user(db: Session, credential: str) -> User | None:
             credential,
             g_requests.Request(),
             settings.google_client_id,
+            clock_skew_in_seconds=10,
         )
-    except ValueError:
+    except ValueError as e:
         return None
 
     # 2. só aceita e-mail verificado
