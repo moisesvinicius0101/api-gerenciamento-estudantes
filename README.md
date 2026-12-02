@@ -321,16 +321,7 @@ feature/...  →  Pull Request  →  main
  
 Padrão de commits usado: `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`.
  
-## Próximos passos
- 
-- [ ] Rota `GET /courses/{id}/students` (listar alunos de um curso)
-- [ ] Relacionamento **N:N** (aluno em vários cursos) com tabela associativa
-- [ ] Papéis de usuário (admin / comum) e restrição do `/auth/register`
-- [ ] Limite de tentativas de login (rate limiting)
-- [ ] Testes automatizados com `pytest` e `TestClient`
-- [ ] Paginação nas listagens
-- [ ] Migração para PostgreSQL
-- [ ] Dockerfile e `docker-compose`
+
 ## Autor
  
 **Moisés Vinícius**
