@@ -29,14 +29,7 @@ db_dependency = Annotated[Session, Depends(get_db)]
 
 @router.get("/", response_model=list[ResponseStudent], dependencies=[Depends(require_admin)])
 def get_all(db: db_dependency):
-    students = crud.get_all_students(db)
-    if students:
-        return students
-    raise HTTPException(
-        status_code=404, 
-        detail="Nenhum estudante encontrado"
-        )
-
+    return crud.get_all_students(db)
 
 
 # ==============================
