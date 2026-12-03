@@ -1,7 +1,6 @@
-
+import os
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from database import Base, engine
 from dependencies import get_current_user
 from routers import auth, courses, student
 import models  # noqa: F401
@@ -59,9 +58,17 @@ app = FastAPI(
     },
 )
 
+origins = [
+    o.strip()
+    for o in os.getenv(
+        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -69,5 +76,3 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(student.router, dependencies=[Depends(get_current_user)])
 app.include_router(courses.router, dependencies=[Depends(get_current_user)])
-
-Base.metadata.create_all(bind=engine)
