@@ -1,18 +1,21 @@
 
 
 from collections.abc import Generator
+import os
+from dotenv import load_dotenv
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
+load_dotenv()
 
 # Configuração do banco de dados
-DATABASE_URL = "sqlite:///./school.db"
+DATABASE_URL = os.getenv("DATABASE_URL")
 
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False}
-)
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL não definida")
+
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 
 # Configuração das sessões
