@@ -58,16 +58,16 @@ def _login(client, email, password):
 
 @pytest.fixture()
 def user_headers(client):
-    r = client.post("/auth/register", json={"email": "user@test.com", "password": "12345678"})
+    r = client.post("/auth/register", json={"email": "user@test.com", "password": "SenhaForte1!"})
     assert r.status_code == 201, r.text
-    return _login(client, "user@test.com", "12345678")
+    return _login(client, "user@test.com", "SenhaForte1!")
 
 
 @pytest.fixture()
 def admin_headers(client, db):
-    r = client.post("/auth/register", json={"email": "admin@test.com", "password": "12345678"})
+    r = client.post("/auth/register", json={"email": "admin@test.com", "password": "SenhaForte1!"})
     assert r.status_code == 201, r.text
     u = db.query(User).filter_by(email="admin@test.com").first()
     u.role = "admin"
     db.commit()
-    return _login(client, "admin@test.com", "12345678")
+    return _login(client, "admin@test.com", "SenhaForte1!")

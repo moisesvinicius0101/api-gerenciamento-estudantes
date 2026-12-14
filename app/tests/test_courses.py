@@ -68,6 +68,12 @@ def test_course_creation_missing_title(client, admin_headers):
     assert response.status_code == 422
 
 
+def test_course_creation_rejects_blank_title(client, admin_headers):
+    response = create_course(client, admin_headers, title="   ")
+
+    assert response.status_code == 422
+
+
 def test_get_courses_empty(client, user_headers):
     response = client.get("/courses/", headers=user_headers)
 
