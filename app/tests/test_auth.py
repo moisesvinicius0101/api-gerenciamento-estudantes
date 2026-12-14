@@ -2,7 +2,7 @@
 import pytest
 
 EMAIL = "testuser@gmail.com"
-PASSWORD = "12345678"
+PASSWORD = "SenhaForte1!"
 GOOGLE_EMAIL = "g@gmail.com"
 VERIFY_PATH = "crud.users.id_token.verify_oauth2_token"
 
@@ -51,7 +51,7 @@ def test_register_success(client):
 def test_register_existing_user(client):
     assert register(client).status_code == 201
 
-    response = register(client, password="87654321")
+    response = register(client, password="OutraSenha2!")
 
     assert response.status_code == 409
 
@@ -65,6 +65,22 @@ def test_register_invalid_email(client, email):
 
 def test_register_missing_password(client):
     response = client.post("/auth/register", json={"email": EMAIL})
+
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "password",
+    ["senhaforte1!", "SenhaForte!", "SenhaForte1", "S3!abc"],
+)
+def test_register_rejects_weak_password(client, password):
+    response = register(client, password=password)
+
+    assert response.status_code == 422
+
+
+def test_register_rejects_disposable_email(client):
+    response = register(client, email="usuario@mailinator.com")
 
     assert response.status_code == 422
 

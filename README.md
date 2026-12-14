@@ -302,7 +302,7 @@ curl http://127.0.0.1:8000/courses/ \
   -H "Authorization: Bearer SEU_TOKEN_AQUI"
 ```
 
-> A senha precisa ter **no mínimo 8 caracteres**.
+> A senha precisa ter **8 a 128 caracteres**, uma letra maiúscula, um número e um símbolo. Provedores temporários conhecidos são rejeitados no cadastro.
 
 ## 📡 Endpoints
 
@@ -414,6 +414,8 @@ alembic downgrade -1
 - O cadastro **não aceita** definir o papel: ninguém vira admin pela API pública.
 - Mensagem de login idêntica para "e-mail inexistente" e "senha errada", para não revelar quais e-mails existem.
 - Verificação de senha com tempo equalizado, evitando descobrir e-mails cadastrados pelo tempo de resposta.
+- Cadastro exige senha forte (8-128 caracteres, maiúscula, número e símbolo) e rejeita domínios de e-mail temporário conhecidos.
+- Estudantes devem ter nome e sobrenome com letras; e-mails temporários conhecidos são rejeitados na criação e atualização.
 - Login por senha limitado a **15 requisições por IP a cada 15 minutos**. Ao exceder, a API responde `429` com `Retry-After`.
 - O IP é obtido da conexão (`request.client.host`); não confie em `X-Forwarded-For` enviado pelo cliente. Em produção atrás de proxy, configure o servidor para confiar somente nos proxies conhecidos.
 - O limitador usa armazenamento em memória por processo; para múltiplos workers ou instâncias, configure armazenamento compartilhado (por exemplo, Redis).
