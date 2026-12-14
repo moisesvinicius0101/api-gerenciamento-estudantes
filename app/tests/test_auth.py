@@ -105,6 +105,28 @@ def test_login_unknown_user(client):
     assert response.status_code == 401
 
 
+def test_login_rate_limit_is_per_client_ip_and_returns_retry_after(client, monkeypatch):
+    monkeypatch.setattr("routers.auth.crud_users.authenticate_user", lambda *args: None)
+
+    for attempt in range(15):
+        response = client.post(
+            "/auth/login",
+            data={"username": EMAIL, "password": "wrongpassword"},
+            headers={"X-Forwarded-For": f"198.51.100.{attempt + 1}"},
+        )
+        assert response.status_code == 401
+
+    response = client.post(
+        "/auth/login",
+        data={"username": EMAIL, "password": "wrongpassword"},
+        headers={"Origin": "http://localhost:5173"},
+    )
+
+    assert response.status_code == 429
+    assert int(response.headers["retry-after"]) > 0
+    assert response.headers["access-control-expose-headers"] == "Retry-After"
+
+
 def test_login_missing_username_field(client):
     # Mandar "email" em vez de "username" é erro de validação do formulário
     response = client.post(

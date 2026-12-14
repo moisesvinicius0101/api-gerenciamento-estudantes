@@ -2,13 +2,14 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from crud import users as crud_users
 from database import get_db
 from dependencies import CurrentUser
+from limiter import limiter
 from schemas.user_schemas import Token, UserCreate, UserResponse, UserRoleUpdate, GoogleIn
 
 from utill.security import create_access_token
@@ -44,7 +45,10 @@ def register(data: UserCreate, db: Annotated[Session, Depends(get_db)]):
 
 
 @router.post("/login", response_model=Token)
+@limiter.limit("15/15 minutes")
 def login(
+    request: Request,
+    response: Response,
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: Annotated[Session, Depends(get_db)],
 ):

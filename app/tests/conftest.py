@@ -15,6 +15,7 @@ from sqlalchemy.pool import StaticPool
 
 from main import app            
 from database import Base, get_db  
+from limiter import limiter
 from models.users import User         
 
 engine = create_engine(
@@ -38,6 +39,8 @@ def db():
 
 @pytest.fixture()
 def client(db):
+    limiter.reset()
+
     def override_get_db():
         yield db
 

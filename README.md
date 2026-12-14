@@ -414,6 +414,9 @@ alembic downgrade -1
 - O cadastro **não aceita** definir o papel: ninguém vira admin pela API pública.
 - Mensagem de login idêntica para "e-mail inexistente" e "senha errada", para não revelar quais e-mails existem.
 - Verificação de senha com tempo equalizado, evitando descobrir e-mails cadastrados pelo tempo de resposta.
+- Login por senha limitado a **15 requisições por IP a cada 15 minutos**. Ao exceder, a API responde `429` com `Retry-After`.
+- O IP é obtido da conexão (`request.client.host`); não confie em `X-Forwarded-For` enviado pelo cliente. Em produção atrás de proxy, configure o servidor para confiar somente nos proxies conhecidos.
+- O limitador usa armazenamento em memória por processo; para múltiplos workers ou instâncias, configure armazenamento compartilhado (por exemplo, Redis).
 - Contas criadas pelo Google não aceitam login por senha.
 - E-mails normalizados em minúsculas.
 - `SECRET_KEY` obrigatória: a aplicação não inicia sem ela.

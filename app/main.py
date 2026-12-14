@@ -1,7 +1,10 @@
 import os
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 from dependencies import get_current_user
+from limiter import limiter
 from routers import auth, courses, student
 import models  # noqa: F401
 
@@ -57,6 +60,8 @@ app = FastAPI(
         "defaultModelsExpandDepth": -1,  # esconde a seção "Schemas" no final
     },
 )
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 origins = [
     o.strip()
@@ -71,6 +76,7 @@ app.add_middleware(
     allow_origins=origins,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Retry-After"],
 )
 
 app.include_router(auth.router)
