@@ -12,12 +12,12 @@ def test_student_name_requires_two_alphabetic_names(name):
 
 def test_student_name_accepts_accents_and_common_name_punctuation():
     student = StudentCreate(
-        nome="  Ana-Maria  D'Ávila  ",
+        nome="  Ana-Clara  D'Ávila  ",
         idade=20,
         email="ana@example.com",
     )
 
-    assert student.nome == "Ana-Maria D'Ávila"
+    assert student.nome == "Ana-Clara D'Ávila"
 
 
 def test_student_email_rejects_disposable_provider():
